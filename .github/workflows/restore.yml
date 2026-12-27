@@ -1,0 +1,59 @@
+name: 重建仓库内容
+
+# 一次性：把旧仓库快照整棵导进来（不含密钥、不含 .release/version），先校验再提交。
+on:
+  push:
+    paths:
+      - '.bootstrap/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 拉取旧仓库快照
+        run: |
+          set -e
+          curl -fsSL "https://codeload.github.com/np7205750-web/lawbox-app-legacy/tar.gz/refs/heads/main" -o /tmp/src.tgz
+          mkdir -p /tmp/snap
+          tar xzf /tmp/src.tgz -C /tmp/snap --strip-components=1
+          wc -c /tmp/src.tgz
+          ls -A /tmp/snap
+
+      - name: 清点密钥与导入
+        run: |
+          set -e
+          cd /tmp/snap
+          rm -rf .git .release/version
+          bad=$(find . -type f \( -name '*.jks' -o -name '*.jks.b64' -o -name '*.keystore' -o -name '*.p12' \) | tr '\n' ' ')
+          echo "密钥文件：${bad:-无}"
+          if [ -n "$bad" ]; then echo "::error::快照里仍含密钥文件"; exit 1; fi
+          rsync -a --exclude '.bootstrap' ./ "$GITHUB_WORKSPACE/"
+          cd "$GITHUB_WORKSPACE"
+          ls -A
+
+      - name: 先确认能编译
+        run: |
+          javac -encoding UTF-8 --release 8 -d /tmp/dbuild desktop/src/LawBoxDesktop.java
+          echo "桌面版编译通过"
+          test -f scripts/build.sh && test -f AndroidManifest.xml && echo "安卓工程就位"
+
+      - name: 提交
+        run: |
+          git config user.name lawbox-bot
+          git config user.email lawbox-bot@users.noreply.github.com
+          git add -A
+          git commit -m "重建：从历史快照导入全部内容（不含密钥与版本触发文件）"
+          git push
