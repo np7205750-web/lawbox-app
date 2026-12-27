@@ -1,7 +1,12 @@
 build/
 dist/
+!desktop/dist/
+!desktop/dist/**
+pack/
 assets/*.gz
 assets/laws.tsv
-pack/
 *.zip
 *.jks
+*.jks.b64
+*.keystore
+*.p12
