@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  workflows: write
 
 jobs:
   restore:
@@ -18,7 +19,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -40,7 +41,7 @@ jobs:
           bad=$(find . -type f \( -name '*.jks' -o -name '*.jks.b64' -o -name '*.keystore' -o -name '*.p12' \) | tr '\n' ' ')
           echo "密钥文件：${bad:-无}"
           if [ -n "$bad" ]; then echo "::error::快照里仍含密钥文件"; exit 1; fi
-          rsync -a --exclude '.bootstrap' ./ "$GITHUB_WORKSPACE/"
+          rsync -a --exclude '.bootstrap' --exclude '.github' ./ "$GITHUB_WORKSPACE/"
           cd "$GITHUB_WORKSPACE"
           ls -A
 
@@ -55,5 +56,6 @@ jobs:
           git config user.name lawbox-bot
           git config user.email lawbox-bot@users.noreply.github.com
           git add -A
-          git commit -m "重建：从历史快照导入全部内容（不含密钥与版本触发文件）"
+          git status --short | head -40
+          git commit -m "重建：从历史快照导入全部内容（不含密钥、工作流与版本触发文件）" || echo "没有需要提交的改动"
           git push
