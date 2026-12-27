@@ -1,0 +1,7 @@
+build/
+dist/
+assets/*.gz
+assets/laws.tsv
+pack/
+*.zip
+*.jks

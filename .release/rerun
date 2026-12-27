@@ -1,0 +1,2 @@
+触发文件：改这个文件的内容即可重新发一次版本，版本号以 .release/version 为准。
+run 3 desktop
