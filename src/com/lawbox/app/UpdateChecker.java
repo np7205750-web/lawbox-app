@@ -8,10 +8,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.Signature;
-import android.content.pm.SigningInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -26,7 +22,6 @@ import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.security.MessageDigest;
 
 /**
  * 更新流程：查 Release → 下载 APK → 校验签名 → 要「安装未知应用」权限 → 交给系统安装器。
@@ -43,10 +38,6 @@ final class UpdateChecker {
     private static final String API =
             "https://api.github.com/repos/np7205750-web/lawbox-app/releases/latest";
     private static final String UA = "LawBox-Android";
-
-    /** 官方签名证书 SHA-256（scripts/debug.jks，1.2.0 起没换过）。改这个值等于换签名。 */
-    static final String OFFICIAL_CERT_SHA256 =
-            "b19d82bd8db3335537e853eb28ffea34d635702f966bc7d77c29ba0f34489411";
 
     private static BroadcastReceiver receiver;
     private static String downloadingName;
@@ -271,8 +262,8 @@ final class UpdateChecker {
                     return;
                 }
                 Toast.makeText(act, "正在校验安装包签名…", Toast.LENGTH_SHORT).show();
-                String fp = apkCertSha256(act, apk);
-                if (!OFFICIAL_CERT_SHA256.equalsIgnoreCase(fp)) {
+                String fp = Integrity.apkSha256(act, apk);
+                if (!Integrity.expected().equalsIgnoreCase(fp)) {
                     apk.delete();                       // 假冒包不留在手机上
                     badSignature(act, fp);
                     return;
@@ -316,60 +307,14 @@ final class UpdateChecker {
         return null;
     }
 
-    // ------------------------------------------------------------ 签名校验
-
-    /** 读 APK 里签名证书的 SHA-256；读不出来（不是 APK / 已损坏）返回 null。 */
-    static String apkCertSha256(Context c, File apk) {
-        try {
-            String path = apk.getAbsolutePath();
-            PackageManager pm = c.getPackageManager();
-            byte[] cert;
-            if (Build.VERSION.SDK_INT >= 28) {
-                PackageInfo pi = pm.getPackageArchiveInfo(path,
-                        PackageManager.GET_SIGNING_CERTIFICATES);
-                if (pi == null || pi.signingInfo == null) return null;
-                SigningInfo si = pi.signingInfo;
-                Signature[] sigs = si.hasMultipleSigners()
-                        ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
-                if (sigs == null || sigs.length == 0) return null;
-                cert = sigs[0].toByteArray();
-            } else {
-                PackageInfo pi = pm.getPackageArchiveInfo(path, PackageManager.GET_SIGNATURES);
-                if (pi == null || pi.signatures == null || pi.signatures.length == 0) return null;
-                cert = pi.signatures[0].toByteArray();
-            }
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(cert);
-            StringBuilder sb = new StringBuilder(d.length * 2);
-            for (byte x : d) {
-                int v = x & 0xFF;
-                if (v < 16) sb.append('0');
-                sb.append(Integer.toHexString(v));
-            }
-            return sb.toString();
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    /** aabbcc… 显示成 AA:BB:CC…，方便和发布页上的指纹逐段核对。 */
-    static String pretty(String hex) {
-        if (hex == null) return "无法读取（不是有效的 APK）";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < hex.length(); i += 2) {
-            if (sb.length() > 0) sb.append(':');
-            sb.append(hex.substring(i, Math.min(i + 2, hex.length())).toUpperCase());
-        }
-        return sb.toString();
-    }
-
     private static void badSignature(final Activity act, final String actual) {
         if (act.isFinishing()) return;
         new AlertDialog.Builder(act)
                 .setTitle("安装包与官方签名不一致")
                 .setMessage("这个安装包的签名证书不是官方的，说明它不是官方发布的版本"
                         + "（可能被篡改，或被换成了假冒包）。已经把它删掉，谨防上当受骗。\n\n"
-                        + "官方签名指纹（SHA-256）：\n" + pretty(OFFICIAL_CERT_SHA256) + "\n\n"
-                        + "这个包的指纹：\n" + pretty(actual) + "\n\n"
+                        + "官方签名指纹（SHA-256）：\n" + Integrity.wrap(Integrity.expected()) + "\n\n"
+                        + "这个包的指纹：\n" + Integrity.wrap(actual) + "\n\n"
                         + "官方下载地址只有：" + RELEASES)
                 .setPositiveButton("打开官方发布页", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {

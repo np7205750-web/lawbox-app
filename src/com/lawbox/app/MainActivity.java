@@ -35,6 +35,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // 第一件事：这份程序是不是官方签名的那份。不是就只留一个警告窗，别的什么都不做。
+        if (!Integrity.guard(this)) {
+            setContentView(new View(this));
+            return;
+        }
         store = new LawStore(this);
         setContentView(buildUi());
         showPackState();

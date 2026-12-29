@@ -19,6 +19,10 @@ public class AboutActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (!Integrity.guard(this)) {
+            setContentView(new android.widget.FrameLayout(this));
+            return;
+        }
         setContentView(buildUi());
     }
 
@@ -83,15 +87,32 @@ public class AboutActivity extends Activity {
         Ui.add(ver, releases, 10);
         Ui.add(page, ver, 16);
 
-        // 安装包校验说明
+        // 签名状态：官方指纹与当前程序指纹并排显示，重签包一眼能看出来
         LinearLayout guard = Ui.card(this);
-        Ui.add(guard, Ui.text(this, "更新包校验", 14.5f, Theme.TEXT, true), 0);
-        Ui.add(guard, Ui.text(this,
-                "每次下载完更新包，程序先读安装包的签名证书，和内置的官方指纹比对：一致才继续装，"
-                        + "不一致就直接删包并弹窗警告，防止被塞假冒安装包。", 12.5f, Theme.TEXT_DIM), 6);
+        Ui.add(guard, Ui.text(this, "签名校验", 14.5f, Theme.TEXT, true), 0);
+
+        final boolean ok = Integrity.selfOk(this);
+        Ui.add(guard, Ui.text(this, ok ? "✓ 当前程序为官方签名" : "⚠ 当前程序签名与官方不一致",
+                13.5f, ok ? 0xFF2E6B3A : Theme.DANGER, true), 6);
+        Ui.add(guard, Ui.text(this, ok
+                ? "下载回来的更新包也会先比对签名，不一致就删包并弹窗，防止被塞假冒安装包。"
+                : "这份程序被重新签名或修改过，谨防上当受骗。官方版本只从下面的发布页下载。",
+                12.5f, Theme.TEXT_DIM), 4);
+
         Ui.add(guard, Ui.text(this, "官方签名证书 SHA-256", 12f, Theme.TEXT, true), 12);
-        Ui.add(guard, Ui.mono(this, wrapped(UpdateChecker.OFFICIAL_CERT_SHA256),
-                10.5f, Theme.TEXT_DIM), 4);
+        Ui.add(guard, Ui.mono(this, Integrity.wrap(Integrity.expected()), 10.5f, Theme.TEXT_DIM), 4);
+
+        Ui.add(guard, Ui.text(this, "当前程序 SHA-256", 12f, Theme.TEXT, true), 12);
+        Ui.add(guard, Ui.mono(this, Integrity.wrap(Integrity.signerSha256(this)),
+                10.5f, ok ? Theme.TEXT_DIM : Theme.DANGER), 4);
+
+        TextView copy = Ui.chip(this, "复制当前指纹");
+        copy.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Ui.copy(AboutActivity.this, Integrity.pretty(Integrity.signerSha256(AboutActivity.this)));
+            }
+        });
+        Ui.add(guard, copy, 10);
         Ui.add(page, guard, 12);
 
         // 协议与出处
@@ -121,18 +142,6 @@ public class AboutActivity extends Activity {
         Ui.add(page, src, 12);
 
         return scroll;
-    }
-
-    /** 长指纹按 8 组一行折开，小屏也看得全。 */
-    private static String wrapped(String hex) {
-        String p = UpdateChecker.pretty(hex);
-        String[] parts = p.split(":");
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < parts.length; i++) {
-            if (i > 0) sb.append(i % 8 == 0 ? "\n" : ":");
-            sb.append(parts[i]);
-        }
-        return sb.toString();
     }
 
     private void open(String url) {

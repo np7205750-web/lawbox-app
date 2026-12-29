@@ -64,9 +64,15 @@ if [ ! -f "$KS" ]; then
 fi
 
 APK="$PROJECT_ROOT/dist/lawbox-$VERSION.apk"
+if [ -n "${LAWBOX_KS_PASS:-}" ]; then
+  KSOPT=(--ks-pass "env:LAWBOX_KS_PASS" --key-pass "env:LAWBOX_KS_PASS")
+else
+  KSOPT=(--ks-pass pass:android --key-pass pass:android)
+fi
 "$APKSIGNER" sign \
-  --ks "$KS" --ks-pass pass:android --key-pass pass:android --ks-key-alias lawbox \
+  --ks "$KS" "${KSOPT[@]}" --ks-key-alias lawbox \
   --min-sdk-version 21 \
+  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
   --out "$APK" "$OUT/aligned.apk"
 
 "$APKSIGNER" verify --min-sdk-version 21 "$APK" >/dev/null
