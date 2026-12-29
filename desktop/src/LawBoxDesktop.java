@@ -27,7 +27,7 @@ public final class LawBoxDesktop {
     static final String PACK_URL =
             "https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-dept.zip";
     static final String ONLINE_URL = "https://flk.npc.gov.cn/";
-    static final String APP_VERSION = "1.2.0";
+    static final String APP_VERSION = "1.3.0";
     static final String API =
             "https://api.github.com/repos/np7205750-web/lawbox-app/releases/latest";
 
@@ -412,12 +412,24 @@ public final class LawBoxDesktop {
 
             status.setFont(font(Font.PLAIN, 12));
             status.setForeground(new Color(0x7A7062));
-            status.setBorder(new EmptyBorder(4, 18, 6, 18));
+            status.setBorder(new EmptyBorder(4, 18, 2, 18));
+
+            JLabel credit = new JLabel("v" + currentVersion()
+                    + "  ·  Apache License 2.0  ·  © 2026 np7205750-web  ·  github.com/np7205750-web/lawbox-app");
+            credit.setFont(font(Font.PLAIN, 11));
+            credit.setForeground(new Color(0x9A9082));
+            credit.setBorder(new EmptyBorder(0, 18, 8, 18));
+
+            JPanel south = new JPanel();
+            south.setOpaque(false);
+            south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
+            south.add(status);
+            south.add(credit);
 
             JPanel center = new JPanel(new BorderLayout());
             center.setBackground(PAPER);
             center.add(split, BorderLayout.CENTER);
-            center.add(status, BorderLayout.SOUTH);
+            center.add(south, BorderLayout.SOUTH);
 
             add(north, BorderLayout.NORTH);
             add(center, BorderLayout.CENTER);

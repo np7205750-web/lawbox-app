@@ -1,0 +1,19 @@
+法典检索 · LawBox
+Copyright 2026 np7205750-web
+
+本产品依据 Apache License, Version 2.0 授权（全文见同目录 LICENSE）。
+项目仓库：https://github.com/np7205750-web/lawbox-app
+
+关于内置法律文本（重要）
+------------------------
+本产品的离线语料（assets/clauses.tsv.gz、assets/laws.tsv 及部门规章扩展包）
+来自国家法律法规数据库（https://flk.npc.gov.cn/）公开数据，经 LawRefBook/Laws
+（https://github.com/LawRefBook/Laws）整理。
+
+法律法规文本本身不受著作权保护（《著作权法》第五条），以上述公开数据为基础
+的整理成果随本产品一同分发。Apache License 2.0 仅覆盖本仓库自行编写的源代码、
+界面与构建脚本，不改变、也不主张对法律文本本身的任何权利。
+
+本产品是检索工具，不提供法律意见；引用以官方发布的正式文本为准。
+
+第三方组件：无。本产品不包含任何第三方库、SDK 或统计服务。

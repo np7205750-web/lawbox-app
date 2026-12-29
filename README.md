@@ -24,7 +24,7 @@
 - 没装扩展包：`当前：仅内置 2657 部法规（2657 122622）`
 - 装了扩展包：`当前：内置 2657 部 + 扩展 …，全部离线可搜`
 
-界面里不显示版本号，看安装包文件名（如 `lawbox-1.2.0.apk`）或 Release 页。下面所有预期都按 1.2.0 的内置库写。
+界面里不显示版本号，看安装包文件名（如 `lawbox-1.3.0.apk`）或 Release 页。下面所有预期都按 1.2.0 的内置库写。
 
 **第 1 步：两个词一起搜（AND）**
 
@@ -76,7 +76,7 @@
 
 ### 桌面版
 
-发布页下载 `lawbox-desktop-1.2.0.zip`，解压后 Windows 双击 `启动.bat`；macOS / Linux 执行 `java -jar lawbox-desktop.jar`。功能与安卓端一致，另外支持「导入扩展包」直接选本地 zip。
+发布页下载 `lawbox-desktop-1.3.0.zip`，解压后 Windows 双击 `启动.bat`；macOS / Linux 执行 `java -jar lawbox-desktop.jar`。功能与安卓端一致，另外支持「导入扩展包」直接选本地 zip。
 
 ## 自动更新怎么做的（不需要服务器）
 
@@ -127,4 +127,9 @@ jar cfe desktop/lawbox-desktop.jar LawBoxDesktop -C desktop/build .
 
 ## 许可
 
-代码 MIT。语料按上述声明使用。
+本仓库的**源代码、界面与构建脚本**采用 [Apache License 2.0](LICENSE)，版权归 np7205750-web（见 [NOTICE](NOTICE)）。
+
+- 可以商用、可以修改、可以闭源分发；再分发时**必须保留** `LICENSE`、`NOTICE` 与源码中的版权声明，改过的文件要注明改动
+- 带专利授权：贡献者不会在事后拿专利反诉使用者；同时要求使用者不得主张商标许可
+- 不提供担保、不承担使用后果
+- **语料另算**：法条文本来自国家法律法规数据库公开数据，法律法规本身不受著作权保护；`NOTICE` 里已写清边界，Apache 2.0 只覆盖本项目自己写的代码

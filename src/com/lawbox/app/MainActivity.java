@@ -150,10 +150,20 @@ public class MainActivity extends Activity {
         Ui.add(page, results, 10);
 
         TextView foot = Ui.text(this,
-                "数据来源：国家法律法规数据库公开文本（LawRefBook 整理）。法律法规不受著作权保护。",
+                "数据来源：国家法律法规数据库公开文本（LawRefBook 整理）。法律法规不受著作权保护。\n"
+                        + "v" + versionName(this) + " · Apache License 2.0 · © 2026 np7205750-web\n"
+                        + "github.com/np7205750-web/lawbox-app",
                 11.5f, Theme.TEXT_DIM);
         Ui.add(page, foot, 20);
         return scroll;
+    }
+
+    private String versionName(android.content.Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private void welcome() {
