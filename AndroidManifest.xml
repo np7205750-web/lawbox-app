@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.lawbox.app"
-    android:versionCode="5"
-    android:versionName="1.3.0">
+    android:versionCode="6"
+    android:versionName="1.4.0">
 
     <!-- 在线模式访问官方数据库；扩展包下载 -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -25,6 +25,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="关于" />
 
         <activity
             android:name=".OnlineActivity"

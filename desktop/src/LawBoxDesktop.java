@@ -5,6 +5,8 @@ import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -27,7 +29,12 @@ public final class LawBoxDesktop {
     static final String PACK_URL =
             "https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-dept.zip";
     static final String ONLINE_URL = "https://flk.npc.gov.cn/";
-    static final String APP_VERSION = "1.3.0";
+    static final String APP_VERSION = "1.4.0";
+    static final String REPO_URL = "https://github.com/np7205750-web/lawbox-app";
+    static final String RELEASES_URL = REPO_URL + "/releases";
+    /** 安卓版安装包的官方签名证书指纹，桌面版「关于」里一并展示，便于逐个核对下载来源。 */
+    static final String CERT_SHA256 =
+            "B1:9D:82:BD:8D:B3:33:55:37:E8:53:EB:28:FF:EA:34:D6:35:70:2F:96:6B:C7:D7:7C:29:BA:0F:34:48:94:11";
     static final String API =
             "https://api.github.com/repos/np7205750-web/lawbox-app/releases/latest";
 
@@ -414,11 +421,17 @@ public final class LawBoxDesktop {
             status.setForeground(new Color(0x7A7062));
             status.setBorder(new EmptyBorder(4, 18, 2, 18));
 
-            JLabel credit = new JLabel("v" + currentVersion()
+            final JLabel credit = new JLabel("关于 · v" + currentVersion()
                     + "  ·  Apache License 2.0  ·  © 2026 np7205750-web  ·  github.com/np7205750-web/lawbox-app");
             credit.setFont(font(Font.PLAIN, 11));
             credit.setForeground(new Color(0x9A9082));
             credit.setBorder(new EmptyBorder(0, 18, 8, 18));
+            credit.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            credit.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent e) {
+                    showAbout();
+                }
+            });
 
             JPanel south = new JPanel();
             south.setOpaque(false);
@@ -731,6 +744,74 @@ public final class LawBoxDesktop {
             status.setText("扩展包已删除");
         }
 
+
+        // ------------------------------------------------------------ 关于与手动检测更新
+
+        void showAbout() {
+            Object[] options = {"检测更新", "打开发布页", "关闭"};
+            int c = JOptionPane.showOptionDialog(this,
+                    new Object[]{
+                            "法典检索 · 桌面版 " + currentVersion(),
+                            "Apache License 2.0　·　© 2026 np7205750-web",
+                            "github.com/np7205750-web/lawbox-app",
+                            " ",
+                            "安卓版安装包的官方签名证书 SHA-256：",
+                            CERT_SHA256,
+                            " ",
+                            "点「检测更新」当场查一次 GitHub；没有新版本也会明确告诉你。"
+                    },
+                    "关于", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                    null, options, options[2]);
+            if (c == 0) checkUpdateManual();
+            else if (c == 1) openUrl(RELEASES_URL);
+        }
+
+        /** 手动检测：不管有没有新版都给结论，不能一声不吭。 */
+        void checkUpdateManual() {
+            status.setText("正在检查更新…");
+            new Thread(new Runnable() {
+                public void run() {
+                    final Updater.Release r = Updater.latest(currentVersion());
+                    SwingUtilities.invokeLater(new Runnable() {
+                        public void run() {
+                            if (r == null) {
+                                status.setText("检查更新失败：没连上 GitHub");
+                                int k = JOptionPane.showOptionDialog(Frame.this,
+                                        "没连上 GitHub，可能是网络问题。\n不影响离线检索，也可以到发布页手动下载。",
+                                        "检查更新失败", JOptionPane.DEFAULT_OPTION,
+                                        JOptionPane.WARNING_MESSAGE, null,
+                                        new Object[]{"打开发布页", "关闭"}, "关闭");
+                                if (k == 0) openUrl(RELEASES_URL);
+                                return;
+                            }
+                            if (!r.newer) {
+                                status.setText("已是最新版本 v" + currentVersion());
+                                JOptionPane.showMessageDialog(Frame.this,
+                                        "已是最新版本 v" + currentVersion()
+                                                + "（GitHub 上最新 v" + r.version + "）。",
+                                        "已是最新版本", JOptionPane.INFORMATION_MESSAGE);
+                                return;
+                            }
+                            status.setText("发现新版本 " + r.version);
+                            askUpdate(r);
+                        }
+                    });
+                }
+            }, "update-check-manual").start();
+        }
+
+        void openUrl(String url) {
+            try {
+                if (Desktop.isDesktopSupported()
+                        && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                    Desktop.getDesktop().browse(new URL(url).toURI());
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            JOptionPane.showMessageDialog(this, "没打开浏览器，地址是：\n" + url,
+                    "打开发布页", JOptionPane.INFORMATION_MESSAGE);
+        }
 
         // ------------------------------------------------------------ 启动检查更新
 

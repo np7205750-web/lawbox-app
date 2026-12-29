@@ -43,6 +43,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // 系统设置里开完「安装未知应用」回来，继续装校验通过的包
+        UpdateChecker.onResume(this);
+    }
+
+    @Override
     protected void onDestroy() {
         UpdateChecker.cleanup();
         super.onDestroy();
@@ -150,11 +157,20 @@ public class MainActivity extends Activity {
         Ui.add(page, results, 10);
 
         TextView foot = Ui.text(this,
-                "数据来源：国家法律法规数据库公开文本（LawRefBook 整理）。法律法规不受著作权保护。\n"
-                        + "v" + versionName(this) + " · Apache License 2.0 · © 2026 np7205750-web\n"
-                        + "github.com/np7205750-web/lawbox-app",
+                "数据来源：国家法律法规数据库公开文本（LawRefBook 整理）。法律法规不受著作权保护。",
                 11.5f, Theme.TEXT_DIM);
         Ui.add(page, foot, 20);
+
+        // 版本号与检测更新挪到「关于」页，首页只留一行入口
+        TextView about = Ui.text(this, "关于 · v" + versionName(this) + " · 检测更新 ›",
+                12.5f, Theme.ACCENT_PRESSED, true);
+        about.setPadding(0, Theme.dp(this, 12), 0, 0);
+        about.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
+        page.addView(about);
         return scroll;
     }
 
