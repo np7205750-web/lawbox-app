@@ -110,8 +110,7 @@ final class Integrity {
                         + "谨防上当受骗。\n\n"
                         + "官方签名指纹（SHA-256）：\n" + wrap(expected()) + "\n\n"
                         + "当前程序指纹：\n" + wrap(actual) + "\n\n"
-                        + "官方版本只从这里发布：" + UpdateChecker.RELEASES + "\n"
-                        + "（若你是在自己电脑上用 MT 管理器重签测试，请换回官方包再跑。）")
+                        + "官方版本只从这里发布：" + UpdateChecker.RELEASES)
                 .setCancelable(false)
                 .setPositiveButton("退出", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
