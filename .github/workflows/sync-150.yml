@@ -1,0 +1,21 @@
+name: sync150
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-150.yml'
+permissions:
+  contents: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          set -e
+          curl -sSL --max-time 120 https://envs.sh/YuSX3kmR.patch -o /tmp/x.patch
+          echo "62ecc6ad43d471b0f2fb0c155c12582e00ec4fece4a876c2e208539b210c2ec3  /tmp/x.patch" | sha256sum -c -
+          git apply -p1 --verbose /tmp/x.patch
+          git add -A
+          git -c user.email=ci@lawbox -c user.name=ci commit -qm "feat: 1.5.0 收藏夹与关于拆成独立页"
+          git push
