@@ -29,7 +29,7 @@ public final class LawBoxDesktop {
     static final String PACK_URL =
             "https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-dept.zip";
     static final String ONLINE_URL = "https://flk.npc.gov.cn/";
-    static final String APP_VERSION = "1.4.3";
+    static final String APP_VERSION = "1.4.4";
     static final String REPO_URL = "https://github.com/np7205750-web/lawbox-app";
     static final String RELEASES_URL = REPO_URL + "/releases";
     /** 安卓版安装包的官方签名证书指纹，桌面版「关于」里一并展示，便于逐个核对下载来源。 */
@@ -37,6 +37,19 @@ public final class LawBoxDesktop {
             "B1:9D:82:BD:8D:B3:33:55:37:E8:53:EB:28:FF:EA:34:D6:35:70:2F:96:6B:C7:D7:7C:29:BA:0F:34:48:94:11";
     static final String API =
             "https://api.github.com/repos/np7205750-web/lawbox-app/releases/latest";
+
+    /** 当前系统对应的附件后缀：Windows/macOS 是 zip，Linux 是 tar.gz。 */
+    static String osTag() {
+        String os = System.getProperty("os.name", "").toLowerCase();
+        if (os.contains("win")) return "windows";
+        if (os.contains("mac") || os.contains("darwin")) return "macos";
+        return "linux";
+    }
+
+    static String assetFileName(String version) {
+        String t = osTag();
+        return "lawbox-desktop-" + version + ("linux".equals(t) ? "-linux.tar.gz" : "-" + t + ".zip");
+    }
 
     static final Color PAPER = new Color(0xF7F3E8);
     static final Color INK = new Color(0x2B2B2B);
@@ -833,7 +846,10 @@ public final class LawBoxDesktop {
         void askUpdate(final Updater.Release r) {
             int c = JOptionPane.showConfirmDialog(this,
                     "发现新版本 " + r.version + "（当前 " + currentVersion() + "）\n\n"
-                            + "更新会下载约 9 MB 的桌面版压缩包，下载完成后自动替换并重启；\n"
+                            + "更新会下载约 9 MB 的 " + (osTag().equals("windows") ? "Windows zip"
+                                    : osTag().equals("macos") ? "macOS zip" : "Linux tar.gz")
+                            + "，下载完成后" + (osTag().equals("windows") ? "自动替换并重启" : "提示你解压覆盖")
+                            + "；\n"
                             + "你也可以选择稍后，在 Releases 页面手动下载。",
                     "发现新版本", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
             if (c != JOptionPane.YES_OPTION) return;
@@ -846,7 +862,7 @@ public final class LawBoxDesktop {
                 protected File doInBackground() throws IOException {
                     File dir = new File(store.home, "update");
                     if (!dir.isDirectory()) dir.mkdirs();
-                    File zip = new File(dir, "lawbox-desktop-" + r.version + ".zip");
+                    File zip = new File(dir, assetFileName(r.version));
                     File part = new File(dir, zip.getName() + ".part");
                     HttpURLConnection c = (HttpURLConnection) new URL(r.assetUrl).openConnection();
                     c.setInstanceFollowRedirects(true);
@@ -1017,7 +1033,7 @@ public final class LawBoxDesktop {
                     r.version = tag.startsWith("v") ? tag.substring(1) : tag;
                     r.newer = cmp(r.version, current) > 0;
                     r.assetUrl = "https://github.com/np7205750-web/lawbox-app/releases/download/"
-                            + tag + "/lawbox-desktop-" + r.version + ".zip";
+                            + tag + "/" + assetFileName(r.version);
                     return r;
                 } finally {
                     c.disconnect();
@@ -1112,7 +1128,8 @@ public final class LawBoxDesktop {
                 String url = pick(json.substring(i), "browser_download_url");
                 if (url == null) return null;
                 String name = url.substring(url.lastIndexOf('/') + 1);
-                if (name.startsWith("lawbox-desktop-") && name.endsWith(".zip")) return url;
+                if (name.startsWith("lawbox-desktop-") && name.endsWith(osTag().equals("linux")
+                        ? "-linux.tar.gz" : "-" + osTag() + ".zip")) return url;
                 from = i + 22;
             }
         }
@@ -1141,10 +1158,25 @@ public final class LawBoxDesktop {
         /** 写一个等待后解压覆盖、再重新启动的批处理，然后退出当前进程。 */
         static void apply(Frame f, File zip, File appDir) {
             if (!System.getProperty("os.name", "").toLowerCase().contains("win")) {
-                JOptionPane.showMessageDialog(f,
-                        "新版本已下载到：\n" + zip.getAbsolutePath()
-                                + "\n\n请解压后覆盖当前程序目录（data/ 与 离线包/ 不受影响）。",
-                        "手动更新", JOptionPane.INFORMATION_MESSAGE);
+                String how = osTag().equals("macos")
+                        ? "解压后把 LawBox.app 拖进「应用程序」覆盖旧的，或用 Start-LawBox.command 启动。"
+                        : "解压后覆盖当前程序目录（data/ 与 离线包/ 不受影响），再 sh run.sh 启动。";
+                Object[] opts = {"打开所在文件夹", "打开下载页", "关闭"};
+                int c = JOptionPane.showOptionDialog(f,
+                        "新版本已下载到：\n" + zip.getAbsolutePath() + "\n\n" + how,
+                        "手动更新", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                        null, opts, opts[2]);
+                if (c == 0) {
+                    try {
+                        Desktop.getDesktop().open(zip.getParentFile());
+                    } catch (Exception ignored) {
+                    }
+                } else if (c == 1) {
+                    try {
+                        Desktop.getDesktop().browse(new URL(RELEASES_URL).toURI());
+                    } catch (Exception ignored) {
+                    }
+                }
                 return;
             }
             File tmp = new File(new File(appDir, "update"), "tmp");

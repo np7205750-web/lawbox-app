@@ -1,35 +1,35 @@
-法典检索 · 桌面版
-====================================
+法典检索 · 桌面版（Windows / macOS / Linux）
+================================================
+
+【共同前提】
+装 Java 8 或更新版本：https://adoptium.net/ （macOS 也可 brew install openjdk）
+装完不用重启，直接开程序。
+
+【Windows】
+解压 lawbox-desktop-1.4.4-windows.zip，双击里面的「启动.bat」。
+
+【macOS】
+解压 lawbox-desktop-1.4.4-macos.zip，双击 LawBox.app，或双击 Start-LawBox.command。
+第一次打开若提示「无法验证开发者」，右键点 LawBox.app → 打开 → 再点「打开」即可
+（这个包没有 Apple 公证签名，属于正常现象）。
+
+【Linux】
+tar xzf lawbox-desktop-1.4.4-linux.tar.gz
+cd lawbox-desktop && sh run.sh
+（没装 Java 会提示；Debian/Ubuntu 可 sudo apt install openjdk-17-jre）
 
 【怎么用】
-1. 装 Java：https://adoptium.net/ （Java 8 及以上都行，装完不用重启）
-2. 双击本文件夹里的「启动.bat」，出界面就能搜。
-3. 输入关键词按回车；多个关键词用空格分开，表示条文必须同时包含，例如：
-   善意取得    显失公平    正当防卫    不可抗力 免责
+输入关键词按回车，多个关键词用空格分开，表示条文必须同时包含，例如：
+善意取得    显失公平    正当防卫    不可抗力 免责
 
 【自动更新】
-每次启动会向 GitHub 查一次最新版本（约 1 秒）：
-- 有新版本：弹窗询问，同意后自动下载、替换、重启，数据目录不受影响；
-- 没有新版本：一个字都不弹，界面上也看不到任何提示；
+启动时向 GitHub 查一次最新版本（约 1 秒）：
+- 有新版本：弹窗询问后下载对应平台的包（Windows 自动替换并重启；macOS / Linux 下载后
+  提示你解压覆盖，并给「打开所在文件夹」按钮）；
+- 没有新版本：一个字都不弹；
 - 断网或查不到：静默跳过，照常离线使用。
 
 【离线到什么程度】
 - 内置 2657 部法律 / 122,622 条，全部文本在 data 文件夹里，断网也能查。
-- 「导出离线包」把内置库导出成 lawbox-core.tsv.gz，可拷到别处备份或做二次开发。
-- 「下载扩展包 12MB」从 GitHub Release 拉部门规章（3106 部 / 123,717 条），
-  下载后自动合并进检索；也能用「导入扩展包」手动选 zip。
-- 「在线数据库」用系统浏览器打开国家法律法规数据库，核对官方最新文本。
-
-【数据来源】
-https://github.com/LawRefBook/Laws （开源法律文本库），本程序只做解析与检索。
-法条会修订，正式场合请以官方发布文本为准。
-
-【运行环境】
-macOS / Linux 装好 Java 后同样能跑：
-  java -jar lawbox-desktop.jar
-命令行自检：
-  java -jar lawbox-desktop.jar --selftest 善意取得
-  java -jar lawbox-desktop.jar --checkupdate
-
-项目主页：https://github.com/np7205750-web/lawbox-app
-许可证：MIT
+- 「导出离线包」把内置库导出成 lawbox-core.tsv.gz，可备份或做二次开发。
+- 「下载扩展包 12MB」拉部门规章（3106 部 / 123,717 条），下载后自动合并进检索。

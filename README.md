@@ -6,7 +6,7 @@
 - **扩展包**：3,106 部 / 123,717 条（部门规章），可在应用内一键下载（12 MB）
 - **在线模式**：安卓端内嵌 WebView 直接打开[国家法律法规数据库](https://flk.npc.gov.cn/)，桌面端调用系统浏览器，核对官方最新文本
 - **启动签名自检 + 更新包验签**：程序启动先核对自身签名证书，被重签就弹窗拦下；每次启动查一次 GitHub Release，有新版本才弹窗；下载完再比对更新包签名证书的 SHA-256，与官方指纹不一致就删包并弹窗警告；「关于」页里能看到实时指纹，也能手动「检测更新」
-- **桌面版**：Windows / macOS / Linux 通用，一个 jar + 一份语料，解压双击即用（只要求 Java 8+）
+- **桌面版**：Windows / macOS / Linux 各自出包 —— `lawbox-desktop-x.y.z-windows.zip`、`-macos.zip`（内含 `LawBox.app`）、`-linux.tar.gz`，都只要求 Java 8+，解压即用
 - **零第三方依赖、不用 Gradle**：JDK 17 + Android SDK 命令行直接出包；桌面版纯 Swing，一个源文件
 
 ## 它解决什么
@@ -93,7 +93,7 @@
 ## 安装
 
 - 安卓：到 [Releases](https://github.com/np7205750-web/lawbox-app/releases) 下载 `lawbox-x.y.z.apk`，允许安装未知来源即可
-- 桌面：同一个 Release 里下 `lawbox-desktop-x.y.z.zip`
+- 桌面：同一个 Release 里按系统下载 —— Windows 用 `-windows.zip`（双击 `启动.bat`）、macOS 用 `-macos.zip`（打开 `LawBox.app`，首次被拦就右键「打开」）、Linux 用 `-linux.tar.gz`（`sh run.sh`）
 
 ## 技术要点
 

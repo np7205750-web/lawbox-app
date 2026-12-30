@@ -1,5 +1,16 @@
 # 变更记录
 
+## 1.4.4
+
+桌面版补齐 macOS 与 Linux，三个平台各自出包，更新检查也按平台取对应的包。
+
+- **macOS 包**：`lawbox-desktop-1.4.4-macos.zip`，里面是 `LawBox.app`（生成 `Contents/Info.plist`，显示名「法典检索」，`LSMinimumSystemVersion 10.13`）+ `Start-LawBox.command`。首次打开若被 Gatekeeper 拦住，右键「打开」即可（未做 Apple 公证签名，没有开发者证书）。
+- **Linux 包**：`lawbox-desktop-1.4.4-linux.tar.gz`，含 `run.sh`（已设可执行位，`sh run.sh` 或双击运行），只依赖 Java 8+。
+- **Windows 包**：`lawbox-desktop-1.4.4-windows.zip`，结构不变（`启动.bat` + jar + data）。
+- **更新检查按平台选包**：`osTag()` 判断 Windows / macOS / Linux，附件名分别为 `-windows.zip` / `-macos.zip` / `-linux.tar.gz`；API 回退时也只认本平台后缀，不会把 mac 包塞给 Windows 用户。
+- **非 Windows 的更新方式**：不写批处理覆盖，改为下载后弹窗说明「解压覆盖 / 拖进应用程序」，并提供「打开所在文件夹」「打开发布页」两个动作。
+- Android 端行为不变，versionCode 11 / versionName 1.4.4；签名不变，可直接覆盖升级。
+
 ## 1.4.3
 
 下载完不弹安装器，根因不是「没权限提示」，而是 **Android 10 起禁止从广播接收器里直接拉 Activity**：更新包下好、校验通过，`startActivity` 被系统静默拦掉，所以怎么点更新都看不到安装界面。
