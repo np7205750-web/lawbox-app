@@ -1,5 +1,8 @@
 name: sync
-on: workflow_dispatch
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-144.yml'
 permissions:
   contents: write
 jobs:
