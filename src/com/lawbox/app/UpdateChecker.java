@@ -46,6 +46,10 @@ final class UpdateChecker {
     private static Uri pendingUri;
     private static File pendingFile;
 
+    /** 最近一个前台 Activity，以及它是否 resumed：判断能不能直接 startActivity。 */
+    private static Activity bound;
+    private static boolean resumed;
+
     private UpdateChecker() {
     }
 
@@ -287,7 +291,15 @@ final class UpdateChecker {
                     badSignature(act, fp);
                     return;
                 }
-                install(act, file, apk);
+                if (resumed && bound != null && !bound.isFinishing()) {
+                    install(bound, file, apk);
+                } else {
+                    // 后台不能直接拉安装器，先压住，回到前台（onResume）自动接着装
+                    pendingUri = file;
+                    pendingFile = apk;
+                    Toast.makeText(act, "更新包已下载并校验通过，回到「法典检索」会自动继续安装",
+                            Toast.LENGTH_LONG).show();
+                }
             }
         };
         IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
@@ -383,8 +395,48 @@ final class UpdateChecker {
         doInstall(act, uri, apk);
     }
 
+    /**
+     * 每次打开应用时调用：没有「安装未知应用」权限就直接跳设置页，并提示一句。
+     * Android 10 起后台不允许随便弹 Activity，所以这件事必须在前台做。
+     */
+    static void ensureInstallPermission(final Activity act) {
+        if (canInstall(act)) return;
+        Toast.makeText(act, "需同意安装未知来源应用才能安装更新包", Toast.LENGTH_LONG).show();
+        openInstallSettings(act);
+    }
+
+    /** 有没有下载好、校验通过、还没装上的包。 */
+    static boolean hasPending() {
+        return pendingUri != null;
+    }
+
+    /** 关于页里点「继续安装更新包」：权限齐了就直接装。 */
+    static void resumeInstall(Activity act) {
+        if (pendingUri == null) {
+            Toast.makeText(act, "没有待安装的更新包", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!canInstall(act)) {
+            ensureInstallPermission(act);
+            return;
+        }
+        Uri uri = pendingUri;
+        File apk = pendingFile;
+        pendingUri = null;
+        pendingFile = null;
+        doInstall(act, uri, apk);
+    }
+
+    static void onPause() {
+        resumed = false;
+    }
+
     /** 从系统设置页返回时调用：权限开好了就把压着的包接着装上。 */
     static void onResume(Activity act) {
+        if (act != null) {
+            bound = act;
+            resumed = true;
+        }
         if (pendingUri == null || act == null || act.isFinishing()) return;
         if (!canInstall(act)) return;
         Uri uri = pendingUri;

@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
             setContentView(new View(this));
             return;
         }
+        // 没有「安装未知应用」权限的话，打开应用就先带去设置页，并提示一句
+        UpdateChecker.ensureInstallPermission(this);
         store = new LawStore(this);
         setContentView(buildUi());
         showPackState();
@@ -52,6 +54,12 @@ public class MainActivity extends Activity {
         super.onResume();
         // 系统设置里开完「安装未知应用」回来，继续装校验通过的包
         UpdateChecker.onResume(this);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UpdateChecker.onPause();
     }
 
     @Override

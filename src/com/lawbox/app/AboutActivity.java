@@ -115,6 +115,28 @@ public class AboutActivity extends Activity {
         Ui.add(guard, copy, 10);
         Ui.add(page, guard, 12);
 
+        // 更新包安装
+        LinearLayout inst = Ui.card(this);
+        Ui.add(inst, Ui.text(this, "更新包安装", 14.5f, Theme.TEXT, true), 0);
+        if (UpdateChecker.hasPending()) {
+            Ui.add(inst, Ui.text(this, "有一个已下载并通过签名校验的更新包，还没装上。",
+                    12.5f, Theme.TEXT_DIM), 6);
+            TextView go = Ui.button(this, "继续安装更新包", true);
+            go.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    UpdateChecker.resumeInstall(AboutActivity.this);
+                }
+            });
+            Ui.add(inst, go, 10);
+        } else {
+            Ui.add(inst, Ui.text(this,
+                    "更新包会下到下面的目录，下载完会自动接着装；要是被系统拦下，"
+                            + "到开始时的设置页把「安装未知应用」打开即可。",
+                    12.5f, Theme.TEXT_DIM), 6);
+            Ui.add(inst, Ui.mono(this, dirOf(), 10.5f, Theme.TEXT_DIM), 8);
+        }
+        Ui.add(page, inst, 12);
+
         // 协议与出处
         LinearLayout lic = Ui.card(this);
         Ui.add(lic, Ui.text(this, "协议与出处", 14.5f, Theme.TEXT, true), 0);
@@ -142,6 +164,11 @@ public class AboutActivity extends Activity {
         Ui.add(page, src, 12);
 
         return scroll;
+    }
+
+    private String dirOf() {
+        java.io.File d = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+        return d == null ? "应用私有目录/Download" : d.getAbsolutePath();
     }
 
     private void open(String url) {
