@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号，不带 v（例如 1.2.0）'
+        description: '版本号，不带 v（例如 1.2.0，也可以 1.4.4.1 这种补丁版本）'
         required: true
-        default: '1.2.0'
+        default: '1.4.4'
   push:
     paths:
       - '.release/**'
@@ -68,19 +68,8 @@ jobs:
           ( cd pack && zip -q -9 ../lawbox-dept.zip clauses.tsv.gz laws.tsv )
           ls -lh assets lawbox-dept.zip
 
-      - name: 构建桌面版
-        run: |
-          DV="$V"
-          mkdir -p desktop/pkg/lawbox-desktop/data
-          javac -encoding UTF-8 --release 8 -d desktop/build desktop/src/LawBoxDesktop.java
-          jar cfe desktop/lawbox-desktop.jar LawBoxDesktop -C desktop/build .
-          cp desktop/lawbox-desktop.jar desktop/pkg/lawbox-desktop/
-          cp desktop/dist/启动.bat desktop/dist/使用说明.txt desktop/pkg/lawbox-desktop/
-          cp assets/clauses.tsv.gz assets/laws.tsv desktop/pkg/lawbox-desktop/data/
-          ( cd desktop/pkg && zip -q -9 -r ../lawbox-desktop-$DV.zip lawbox-desktop )
-          cp desktop/lawbox-desktop-$DV.zip ./lawbox-desktop-$DV.zip
-          ( cd desktop/pkg/lawbox-desktop && java -jar lawbox-desktop.jar --selftest 善意取得 )
-          ls -lh lawbox-desktop-$DV.zip
+      - name: 构建桌面版（Windows / macOS / Linux）
+        run: bash scripts/package-desktop.sh "$V"
 
       - name: 装 Android SDK 组件
         run: |
@@ -98,7 +87,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v$V" dist/lawbox-$V.apk lawbox-dept.zip lawbox-desktop-$V.zip \
+          gh release create "v$V" \
+            dist/lawbox-$V.apk \
+            lawbox-dept.zip \
+            lawbox-desktop-$V-windows.zip \
+            lawbox-desktop-$V-macos.zip \
+            lawbox-desktop-$V-linux.tar.gz \
             --title "法典检索 $V" \
             --notes-file CHANGELOG.md
           echo "发布完成：v$V"
