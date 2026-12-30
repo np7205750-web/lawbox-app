@@ -286,7 +286,9 @@ public class MainActivity extends Activity {
             Ui.add(results, card, 0);
             return;
         }
-        String scope = store.packReady() ? "内置 + 扩展" : "内置库";
+        String scope = store.packReady()
+                ? "内置 + 扩展 " + store.packLaws() + " 部"
+                : "内置库";
         status.setText("命中 " + r.size() + " 条 · " + cost + " ms · " + scope);
 
         int show = Math.min(r.size(), 80);
@@ -376,9 +378,9 @@ public class MainActivity extends Activity {
 
     private void showPackState() {
         if (store.packReady()) {
-            packState.setText("当前：内置 " + store.coreLaws() + " 部 + 扩展 " + store.packMeta()
-                    + "，全部离线可搜");
-            packBtn.setText("删除扩展包");
+            packState.setText("当前：内置 " + store.coreLaws() + " 部（" + store.coreMeta() + "）+ 扩展 "
+                    + store.packLaws() + " 部（" + store.packMeta() + "），检索时自动合并");
+            packBtn.setText("扩展包已安装");
         } else {
             packState.setText("当前：仅内置 " + store.coreLaws() + " 部法规（" + store.coreMeta() + "）");
             packBtn.setText("下载扩展包 12MB");
@@ -386,6 +388,7 @@ public class MainActivity extends Activity {
     }
 
     private void onPackClick() {
+        // 已装过就不给再下一次，只留「删除」这一个出口
         if (store.packReady()) {
             new AlertDialog.Builder(this)
                     .setTitle("删除扩展包？")
@@ -405,7 +408,12 @@ public class MainActivity extends Activity {
             Ui.toast(this, "先等检索结束");
             return;
         }
+        if (LawStore.isDownloading()) {
+            Ui.toast(this, "扩展包正在下载，别重复点");
+            return;
+        }
         busy = true;
+        packBtn.setText("下载中…");
         packState.setText("正在下载扩展包…");
         new Thread(new Runnable() {
             public void run() {
@@ -432,7 +440,10 @@ public class MainActivity extends Activity {
                         busy = false;
                         showPackState();
                         if (ferr == null) {
-                            Ui.toast(MainActivity.this, "扩展包已启用，可直接检索部门规章");
+                            Ui.toast(MainActivity.this, "扩展包已安装，检索自动包含部门规章");
+                        } else if ("扩展包已安装，不用重复下载".equals(ferr)
+                                || "扩展包正在下载中，请稍等".equals(ferr)) {
+                            Ui.toast(MainActivity.this, ferr);
                         } else {
                             packState.setText("下载失败：" + ferr);
                         }

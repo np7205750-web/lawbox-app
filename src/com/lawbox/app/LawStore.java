@@ -49,9 +49,16 @@ public final class LawStore {
     private String packMeta = "";
     private String[] titles = new String[0];
     private String[] packTitles = null;
+    /** 扩展包是否已装好（已校验过 zip 结构），缓存住免得每次检索都解一遍 */
+    private Boolean packOk = null;
+    /** 同一时刻只允许一个下载任务 */
+    private static volatile boolean downloading = false;
 
     public LawStore(Context c) {
         ctx = c;
+        // 上次下载被打断留下的半截文件，直接清掉，避免占空间也避免被当成本地包
+        File part = new File(ctx.getFilesDir(), PACK_NAME + ".part");
+        if (part.exists()) part.delete();
         try {
             BufferedReader br = new BufferedReader(
                     new InputStreamReader(ctx.getAssets().open(CORE_INDEX), "UTF-8"));
@@ -106,16 +113,53 @@ public final class LawStore {
         return new File(ctx.getFilesDir(), PACK_NAME);
     }
 
+    /** 扩展包已装且结构完整才算「存在」；只看文件大小会被半截包骗过去。 */
     public boolean packReady() {
+        if (packOk == null) packOk = verifyPack(packFile());
+        return packOk;
+    }
+
+    public static boolean isDownloading() {
+        return downloading;
+    }
+
+    /** 扩展包里有多少部法规（已装才有意义）。 */
+    public int packLaws() {
+        if (!packReady()) return 0;
+        return packTitles().length;
+    }
+
+    public long packBytes() {
         File f = packFile();
-        return f.isFile() && f.length() > 1024 * 1024;
+        return f.isFile() ? f.length() : 0;
     }
 
     public void deletePack() {
         File f = packFile();
         if (f.exists()) f.delete();
+        File part = new File(ctx.getFilesDir(), PACK_NAME + ".part");
+        if (part.exists()) part.delete();
         packMeta = "";
         packTitles = null;
+        packOk = false;
+    }
+
+    /** 真正的校验：文件够大 + zip 能打开 + 两个必需条目都在。 */
+    private static boolean verifyPack(File f) {
+        if (!f.isFile() || f.length() < 1024 * 1024) return false;
+        ZipFile z = null;
+        try {
+            z = new ZipFile(f);
+            ZipEntry idx = z.getEntry(CORE_INDEX);
+            ZipEntry dat = z.getEntry(CORE_DATA);
+            if (idx == null || dat == null) return false;
+            if (idx.getSize() == 0 || dat.getSize() == 0) return false;
+            return true;
+        } catch (IOException e) {
+            return false;
+        } finally {
+            closeQuietly(null, z);
+        }
     }
 
     private String[] packTitles() {
@@ -261,7 +305,12 @@ public final class LawStore {
     }
 
     public void downloadPack(String url, ByteProgress p) throws IOException {
+        // 已经装过就别再下：一条规矩，装完就只能删或留着用
+        if (packReady()) throw new IOException("扩展包已安装，不用重复下载");
+        if (downloading) throw new IOException("扩展包正在下载中，请稍等");
+        downloading = true;
         File tmp = new File(ctx.getFilesDir(), PACK_NAME + ".part");
+        if (tmp.exists()) tmp.delete();
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(url).openConnection();
@@ -288,18 +337,32 @@ public final class LawStore {
                 os.close();
                 in.close();
             }
+        } catch (IOException e) {
+            downloading = false;
+            tmp.delete();
+            throw e;
         } finally {
             if (c != null) c.disconnect();
         }
-        if (tmp.length() < 1024 * 1024) {
-            tmp.delete();
-            throw new IOException("下载内容不完整");
+        try {
+            if (tmp.length() < 1024 * 1024) {
+                tmp.delete();
+                throw new IOException("下载内容不完整");
+            }
+            // 下完先验一遍结构，坏包不许落地，避免"看着装好了其实搜不到"
+            if (!verifyPack(tmp)) {
+                tmp.delete();
+                throw new IOException("下载的扩展包校验失败，请重试");
+            }
+            File dst = packFile();
+            if (dst.exists()) dst.delete();
+            if (!tmp.renameTo(dst)) throw new IOException("无法写入扩展包");
+            packMeta = "";
+            packTitles = null;
+            packOk = true;
+        } finally {
+            downloading = false;
         }
-        File dst = packFile();
-        if (dst.exists()) dst.delete();
-        if (!tmp.renameTo(dst)) throw new IOException("无法写入扩展包");
-        packMeta = "";
-        packTitles = null;
     }
 
     private static void closeQuietly(InputStream in) {

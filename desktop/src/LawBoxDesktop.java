@@ -29,7 +29,7 @@ public final class LawBoxDesktop {
     static final String PACK_URL =
             "https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-dept.zip";
     static final String ONLINE_URL = "https://flk.npc.gov.cn/";
-    static final String APP_VERSION = "1.5.0";
+    static final String APP_VERSION = "1.5.1";
     static final String REPO_URL = "https://github.com/np7205750-web/lawbox-app";
     static final String RELEASES_URL = REPO_URL + "/releases";
     /** 安卓版安装包的官方签名证书指纹，桌面版「关于」里一并展示，便于逐个核对下载来源。 */
@@ -122,7 +122,28 @@ public final class LawBoxDesktop {
         }
 
         boolean packReady() {
-            return packFile.isFile() && packFile.length() > 1024 * 1024;
+            return verifyPack(packFile);
+        }
+
+        /** 文件够大 + zip 能打开 + 两个必需条目都在，才算真的装好了。 */
+        static boolean verifyPack(File f) {
+            if (f == null || !f.isFile() || f.length() < 1024 * 1024) return false;
+            ZipFile z = null;
+            try {
+                z = new ZipFile(f);
+                ZipEntry idx = z.getEntry("laws.tsv");
+                ZipEntry dat = z.getEntry("clauses.tsv.gz");
+                return idx != null && dat != null && idx.getSize() != 0 && dat.getSize() != 0;
+            } catch (IOException e) {
+                return false;
+            } finally {
+                if (z != null) {
+                    try {
+                        z.close();
+                    } catch (IOException ignored) {
+                    }
+                }
+            }
         }
 
         void loadIndex() {
@@ -278,6 +299,7 @@ public final class LawBoxDesktop {
 
         File importPack(File zf) throws IOException {
             if (!zf.isFile() || zf.length() < 1024 * 1024) throw new IOException("文件不完整");
+            if (!verifyPack(zf)) throw new IOException("不是有效的扩展包（缺 laws.tsv / clauses.tsv.gz）");
             File dir = packFile.getParentFile();
             if (dir != null && !dir.isDirectory()) dir.mkdirs();
             copy(zf, packFile);
@@ -323,6 +345,7 @@ public final class LawBoxDesktop {
         final JLabel status = new JLabel(" ");
         final JLabel detailTitle = new JLabel(" ");
         final JButton deletePack = new JButton("删除扩展包");
+        final JButton downloadPack = new JButton("下载扩展包 12MB");
 
         Frame() {
             super(TITLE);
@@ -370,17 +393,16 @@ public final class LawBoxDesktop {
             toolRow.setOpaque(false);
             JButton online = new JButton("在线数据库");
             JButton export = new JButton("导出离线包");
-            JButton download = new JButton("下载扩展包 12MB");
             JButton importPack = new JButton("导入扩展包");
             style(online, false);
             style(export, false);
-            style(download, false);
+            style(downloadPack, false);
             style(importPack, false);
             style(deletePack, false);
             deletePack.setVisible(false);
             toolRow.add(online);
             toolRow.add(export);
-            toolRow.add(download);
+            toolRow.add(downloadPack);
             toolRow.add(importPack);
             toolRow.add(deletePack);
 
@@ -493,7 +515,7 @@ public final class LawBoxDesktop {
                     doExport();
                 }
             });
-            download.addActionListener(new ActionListener() {
+            downloadPack.addActionListener(new ActionListener() {
                 public void actionPerformed(ActionEvent e) {
                     doDownload();
                 }
@@ -525,7 +547,7 @@ public final class LawBoxDesktop {
             StringBuilder sb = new StringBuilder(store.meta.length() > 0 ? store.meta : store.titles.length + " 部");
             if (store.packReady()) sb.append("　＋部门规章 ").append(store.packMeta());
             status.setText("离线库：" + sb + "　·　输入关键词按回车，多个关键词用空格分开（同时包含）");
-            deletePack.setVisible(store.packReady());
+            syncPackButtons();
             detailTitle.setText("就绪");
             detail.setText("输入关键词后回车，例如：善意取得、显失公平、正当防卫。\n"
                     + "多个关键词用空格分隔，条文必须同时包含它们。");
@@ -654,7 +676,14 @@ public final class LawBoxDesktop {
         }
 
         void doDownload() {
+            // 装过就不再下第二次
+            if (store.packReady()) {
+                status.setText("扩展包已安装（" + store.packMeta() + "），检索时已合并，不用重复下载");
+                syncPackButtons();
+                return;
+            }
             deletePack.setVisible(false);
+            downloadPack.setVisible(false);
             status.setText("正在连接扩展包地址…");
             new SwingWorker<File, Integer>() {
                 protected File doInBackground() throws IOException {
@@ -707,10 +736,10 @@ public final class LawBoxDesktop {
                     try {
                         File f = get();
                         status.setText("扩展包已就绪：" + f.getAbsolutePath() + "（" + (f.length() / 1024 / 1024) + " MB），检索时自动合并");
-                        deletePack.setVisible(true);
+                        syncPackButtons();
                     } catch (Exception e) {
                         status.setText("下载失败：" + e.getMessage() + "　可手动下载 zip 后用「导入扩展包」");
-                        deletePack.setVisible(store.packReady());
+                        syncPackButtons();
                     }
                 }
             }.execute();
@@ -741,7 +770,7 @@ public final class LawBoxDesktop {
                         status.setText("导入失败：文件不是有效的扩展包");
                     } else {
                         status.setText("扩展包已导入，检索时自动合并部门规章");
-                        deletePack.setVisible(true);
+                        syncPackButtons();
                     }
                 }
             }.execute();
@@ -753,8 +782,17 @@ public final class LawBoxDesktop {
                     "删除扩展包", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (r != JOptionPane.YES_OPTION) return;
             store.deletePack();
-            deletePack.setVisible(false);
+            syncPackButtons();
             status.setText("扩展包已删除");
+        }
+
+        /** 装了扩展包就只留「删除」，没装才给「下载」。一个包只能下一回。 */
+        void syncPackButtons() {
+            boolean ok = store.packReady();
+            deletePack.setVisible(ok);
+            downloadPack.setVisible(!ok);
+            deletePack.getParent().revalidate();
+            deletePack.getParent().repaint();
         }
 
 
