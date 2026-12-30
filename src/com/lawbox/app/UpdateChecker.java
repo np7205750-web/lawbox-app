@@ -59,8 +59,8 @@ final class UpdateChecker {
                     if (tag == null) return;
                     final String latest = tag.startsWith("v") ? tag.substring(1) : tag;
                     if (cmp(latest, versionName(act)) <= 0) return; // 已是最新，什么都不弹
-                    final String apk = apkUrl(tag, latest);
-                    if (!headOk(apk)) return;
+                    final String apk = resolveApk(tag, latest);
+                    if (apk == null) return;
                     new Handler(Looper.getMainLooper()).post(new Runnable() {
                         public void run() {
                             ask(act, latest, apk);
@@ -113,12 +113,11 @@ final class UpdateChecker {
                     });
                     return;
                 }
-                final String url = apkUrl(t, latest);
-                final boolean ok = headOk(url);
+                final String url = resolveApk(t, latest);
                 ui.post(new Runnable() {
                     public void run() {
                         if (act.isFinishing()) return;
-                        if (!ok) {
+                        if (url == null) {
                             failDialog(act, "查到最新版本 v" + latest + "，但安装包地址打不开，"
                                     + "可能还在上传。稍后再试，或到发布页手动下载。");
                         } else {
@@ -162,6 +161,26 @@ final class UpdateChecker {
 
     static String apkUrl(String tag, String version) {
         return REPO + "/releases/download/" + tag + "/lawbox-" + version + ".apk";
+    }
+
+    /**
+     * 找这个 tag 下真正的 APK 地址。
+     *
+     * 先按约定拼 lawbox-<version>.apk（主版本、补丁版本如 1.4.2.1 都一样拼），
+     * HEAD 不通就回退去读 GitHub Release API 的附件列表——这样即使哪天附件改了名，
+     * 或者版本号带后缀，也不会「查到新版却下不到」。
+     */
+    static String resolveApk(String tag, String version) {
+        String guess = apkUrl(tag, version);
+        if (headOk(guess)) return guess;
+        try {
+            String json = get("https://api.github.com/repos/np7205750-web/lawbox-app/releases/tags/"
+                    + tag);
+            String url = assetApk(json);
+            if (url != null && headOk(url)) return url;
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     /** releases/latest 会 302 到 /releases/tag/vX.Y.Z；拿不到再退回 API。 */
