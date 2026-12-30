@@ -29,7 +29,7 @@ public final class LawBoxDesktop {
     static final String PACK_URL =
             "https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-dept.zip";
     static final String ONLINE_URL = "https://flk.npc.gov.cn/";
-    static final String APP_VERSION = "1.4.4";
+    static final String APP_VERSION = "1.5.0";
     static final String REPO_URL = "https://github.com/np7205750-web/lawbox-app";
     static final String RELEASES_URL = REPO_URL + "/releases";
     /** 安卓版安装包的官方签名证书指纹，桌面版「关于」里一并展示，便于逐个核对下载来源。 */

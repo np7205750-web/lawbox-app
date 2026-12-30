@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     private LawStore store;
+    private Favorites fav;
     private EditText input;
     private LinearLayout results;
     private TextView status;
@@ -43,6 +44,7 @@ public class MainActivity extends Activity {
         // 没有「安装未知应用」权限的话，打开应用就先带去设置页，并提示一句
         UpdateChecker.ensureInstallPermission(this);
         store = new LawStore(this);
+        fav = new Favorites(this);
         setContentView(buildUi());
         showPackState();
         welcome();
@@ -54,6 +56,8 @@ public class MainActivity extends Activity {
         super.onResume();
         // 系统设置里开完「安装未知应用」回来，继续装校验通过的包
         UpdateChecker.onResume(this);
+        // 从收藏页回来，底部条目的条数要跟着变
+        if (favEntry != null) refreshFavEntry();
     }
 
     @Override
@@ -174,17 +178,39 @@ public class MainActivity extends Activity {
                 11.5f, Theme.TEXT_DIM);
         Ui.add(page, foot, 20);
 
-        // 版本号与检测更新挪到「关于」页，首页只留一行入口
-        TextView about = Ui.text(this, "关于 · v" + versionName(this) + " · 检测更新 ›",
+        // 收藏与关于各占一页，首页底部只留两个入口
+        LinearLayout entries = Ui.row(this);
+        favEntry = Ui.text(this, "", 12.5f, Theme.ACCENT_PRESSED, true);
+        favEntry.setPadding(0, Theme.dp(this, 14), 0, 0);
+        favEntry.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, FavoritesActivity.class));
+            }
+        });
+        entries.addView(favEntry, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView about = Ui.text(this, "关于 · v" + versionName(this) + " ›",
                 12.5f, Theme.ACCENT_PRESSED, true);
-        about.setPadding(0, Theme.dp(this, 12), 0, 0);
+        about.setGravity(android.view.Gravity.RIGHT);
+        about.setPadding(0, Theme.dp(this, 14), 0, 0);
         about.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, AboutActivity.class));
             }
         });
-        page.addView(about);
+        entries.addView(about, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        page.addView(entries);
+        refreshFavEntry();
         return scroll;
+    }
+
+    private TextView favEntry;
+
+    private void refreshFavEntry() {
+        int n = fav == null ? 0 : fav.size();
+        favEntry.setText(n > 0 ? "我的收藏 " + n + " ›" : "我的收藏 ›");
     }
 
     private String versionName(android.content.Context c) {
@@ -307,17 +333,38 @@ public class MainActivity extends Activity {
         });
         row.addView(copy, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView back = Ui.button(this, "返回结果", false);
+        final boolean[] on = new boolean[]{fav.has(h.law, h.no)};
+        final TextView star = Ui.button(this, on[0] ? "已收藏" : "收藏", false);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        slp.leftMargin = Theme.dp(this, 8);
+        row.addView(star, slp);
+        star.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (on[0]) {
+                    fav.remove(h.law, h.no);
+                    on[0] = false;
+                    star.setText("收藏");
+                    Ui.toast(MainActivity.this, "已移出收藏");
+                } else {
+                    fav.add(h);
+                    on[0] = true;
+                    star.setText("已收藏");
+                    Ui.toast(MainActivity.this, "已收藏，底部「我的收藏」里查看");
+                }
+                if (favEntry != null) refreshFavEntry();
+            }
+        });
+        Ui.add(card, row, 14);
+
+        TextView back = Ui.text(this, "‹ 返回结果", 12.5f, Theme.ACCENT_PRESSED, true);
+        back.setPadding(0, Theme.dp(this, 12), 0, 0);
         back.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 results.removeViewAt(0);
             }
         });
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        blp.leftMargin = Theme.dp(this, 8);
-        row.addView(back, blp);
-        Ui.add(card, row, 14);
+        Ui.add(card, back, 0);
 
         results.addView(card, 0);
         scroll.post(new Runnable() {
