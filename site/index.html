@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>法典检索 LawBox — 离线优先的中国法律法规全文检索</title>
+<meta name=description content="法典检索（LawBox）：安卓与桌面端的离线法律法规全文检索工具。安装包内置 2657 部法规、122622 条法条，无需联网、无需登录。">
+<link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23962b20'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fbf9f4' font-family='serif'%3E法%3C/text%3E%3C/svg%3E">
+<link rel=stylesheet href=./style.css>
+</head>
+<body>
+
+<header class=masthead>
+  <a class=brand href=./>
+    <span class=seal aria-hidden=true>法</span>
+    <span class=brand-text>法典检索<em>LawBox</em></span>
+  </a>
+  <nav class=nav>
+    <a href=#download>下载</a>
+    <a href=#usage>用法</a>
+    <a href=#data>数据</a>
+    <a href=#signature>签名</a>
+    <a href=#limits>说明</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class=hero>
+    <p class=runline>Android · Windows · macOS · Linux</p>
+    <h1>输入关键词，回车就有条文。</h1>
+    <p class=lede>
+      中国法律法规全文检索工具，安卓 App 与桌面版各一份。法条装在安装包里面，
+      飞行模式下也能搜；不注册、不登录、无账号系统。
+    </p>
+    <dl class=figures>
+      <div><dt>内置法规</dt><dd>2,657 部</dd></div>
+      <div><dt>内置法条</dt><dd>122,622 条</dd></div>
+      <div><dt>安卓包</dt><dd>8.47 MB</dd></div>
+      <div><dt>当前版本</dt><dd>v1.5.1</dd></div>
+    </dl>
+    <p class=hero-links>
+      <a class=btn href=https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-1.5.1.apk>下载安卓包</a>
+      <a class=textlink href=#download>桌面版与扩展包 ›</a>
+    </p>
+    <p class=fineprint>
+      v1.5.1 于 2026 年 12 月 30 日发布。可核对的内容都在
+      <a href=https://github.com/np7205750-web/lawbox-app/releases/tag/v1.5.1>Release 页面</a>上。
+    </p>
+  </section>
+
+  <section id=download class=block>
+    <h2><span class=num>01</span>下载</h2>
+    <p class=block-intro>
+      文件都在同一个 Release 里，名字带版本号。桌面版只要求 Java 8+，解压即用，没有安装程序。
+    </p>
+
+    <table class=files>
+      <thead>
+        <tr><th>平台</th><th>文件</th><th class=col-size>大小</th><th class=col-size>字节</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Android</td>
+          <td><a href=https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-1.5.1.apk>lawbox-1.5.1.apk</a></td>
+          <td class=col-size>8.47 MB</td>
+          <td class="col-size mono">8,880,906</td>
+        </tr>
+        <tr>
+          <td>Windows</td>
+          <td><a href=https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-desktop-1.5.1-windows.zip>lawbox-desktop-1.5.1-windows.zip</a></td>
+          <td class=col-size>8.43 MB</td>
+          <td class="col-size mono">8,839,673</td>
+        </tr>
+        <tr>
+          <td>macOS 10.13+</td>
+          <td><a href=https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-desktop-1.5.1-macos.zip>lawbox-desktop-1.5.1-macos.zip</a></td>
+          <td class=col-size>8.43 MB</td>
+          <td class="col-size mono">8,841,405</td>
+        </tr>
+        <tr>
+          <td>Linux</td>
+          <td><a href=https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-desktop-1.5.1-linux.tar.gz>lawbox-desktop-1.5.1-linux.tar.gz</a></td>
+          <td class=col-size>8.43 MB</td>
+          <td class="col-size mono">8,841,241</td>
+        </tr>
+        <tr>
+          <td>部门规章扩展包 <small class=tag>可选</small></td>
+          <td><a href=https://github.com/np7205750-web/lawbox-app/releases/latest/download/lawbox-dept.zip>lawbox-dept.zip</a></td>
+          <td class=col-size>11.1 MB</td>
+          <td class="col-size mono">11,666,017</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class=notes>
+      <p><b>Android：</b>下载后需要在系统设置里允许「安装未知来源应用」，然后按提示安装。</p>
+      <p><b>Windows：</b>解压，双击目录里的 <code>启动.bat</code>。</p>
+      <p><b>macOS：</b>解压得到 <code>LawBox.app</code>。没做 Apple 公证签名，首次打开会被 Gatekeeper 拦，右键「打开」即可。</p>
+      <p><b>Linux：</b>解压后 <code>sh run.sh</code>。</p>
+      <p><b>扩展包：</b>部门规章 3,106 部 / 123,717 条。装进 App 后自动并入检索，只装一次；也可以直接在应用内下载，不必手动下这个 zip。</p>
+    </div>
+  </section>
+
+  <section id=usage class=block>
+    <h2><span class=num>02</span>三步走一遍</h2>
+    <p class=block-intro>
+      同一版本上，任何人的屏幕都该一样。下面三步其中任何一步和你看到的不一样，就停在那一步，
+      把状态行和条号截图发到 issue 里。桌面版步骤一样，语料同源，结果相同。
+    </p>
+
+    <ol class=steps>
+      <li>
+        <h3>两个词一起搜</h3>
+        <p>输入 <code class=q>善意取得 动产</code>。空格分隔，两个词全部命中才显示。</p>
+        <p class=expect>状态行应为 <span class=mono>命中 2 条 · &lt;耗时&gt; ms · 内置库</span>，结果里一定有
+          <b>中华人民共和国民法典 · 第三百一十一条</b>，正文以「无处分权人将不动产或者动产转让给受让人的」开头。
+          另一条是「中华人民共和国物权法 · 第一百零六条」——物权法已废止，文本留在库里供历史检索，属正常。</p>
+      </li>
+      <li>
+        <h3>点开、复制</h3>
+        <p>点「民法典 · 第三百一十一条」那张卡，进入详情：法规名、<span class=mono>第三百一十一条 · 第九章 所有权取得的特别规定</span>、正文全文。</p>
+        <p class=expect>点「复制全文」，粘贴出来是三段：法规名、条号、正文，一条不缺。v1.5.0 起详情里还有「收藏」，存本机，不联网、不上传。</p>
+      </li>
+      <li>
+        <h3>搜一个必然为 0 的组合</h3>
+        <p>输入 <code class=q>善意取得 涨停板</code>。</p>
+        <p class=expect>状态行写 <span class=mono>没有命中</span>，卡片提示换更短的词。界面不卡、不闪退，改关键词立刻能再搜。</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id=data class=block>
+    <h2><span class=num>03</span>数据</h2>
+    <div class=cols>
+      <div>
+        <h3>库里有什么</h3>
+        <ul>
+          <li>内置 <b>2,657 部</b>法规 / <b>122,622 条</b>法条：宪法、法律、行政法规、司法解释</li>
+          <li>扩展包 <b>3,106 部</b> / <b>123,717 条</b>：部门规章，装好后状态行写「内置 + 扩展 3106 部」，扩展里的条文带「扩展」标记</li>
+          <li>文本来自国家法律法规数据库公开数据，经 <a href=https://github.com/LawRefBook/Laws>LawRefBook/Laws</a> 整理</li>
+          <li>在线核对：安卓端内嵌 WebView 打开 <a href=https://flk.npc.gov.cn/>国家法律法规数据库</a>，桌面端调系统浏览器</li>
+        </ul>
+      </div>
+      <div>
+        <h3>怎么存的、怎么搜的</h3>
+        <ul>
+          <li>语料是 <code>clauses.tsv.gz</code>，每行 <span class=mono>法规id｜章节｜条号｜正文</span>；<code>laws.tsv</code> 首行写法规数与条文数</li>
+          <li>GZIP 流式解码逐行子串匹配，不把 50 MB 文本读进内存，也不依赖 SQLite 或分词库</li>
+          <li>命中上限 500 条，每 20,000 行报一次进度</li>
+          <li>安卓读 <code>assets/</code>，桌面读 <code>data/</code>，同一份构建脚本产出；桌面版纯 Swing，一个源文件</li>
+          <li>只申请「网络」和「安装未知应用」两项权限；单 dex，零第三方依赖，不用 Gradle</li>
+        </ul>
+      </div>
+    </div>
+    <p class=note-inline>「导出离线包」会把内置条文库写成 <code>lawbox-core.tsv.gz</code>，路径弹窗告知，可拷走备份。</p>
+  </section>
+
+  <section id=signature class=block>
+    <h2><span class=num>04</span>签名与更新</h2>
+    <p class=block-intro>
+      整套更新机制不需要服务器，只靠 GitHub Releases。签名证书从 1.2.0 起没变过。
+    </p>
+
+    <div class=fingerprint>
+      <p class=label>官方签名证书 SHA-256</p>
+      <p class="mono big">B1:9D:82:BD:…:48:94:11</p>
+      <p class=fineprint>完整指纹见 App 内「关于」页的「签名校验」，可与当前程序指纹并排比对、一键复制。这里只放首尾，避免抄错。</p>
+    </div>
+
+    <ul class=plain>
+      <li><b>启动自检：</b>程序启动先读自己安装包的证书，与内置指纹比对。被重签名过就弹一个关不掉的窗，只给「退出」和「打开官方发布页」两个按钮。</li>
+      <li><b>更新包验签：</b>下载完先读 APK 的签名证书，不一致就删包并提示「安装包与官方签名不一致，谨防上当受骗」，同时列出两个指纹。</li>
+      <li><b>查版本不耗配额：</b>读 <code>releases/latest</code> 的 302 跳转取版本号，而不是调 API，所以不受匿名限流影响。没网、连不上 GitHub 就静默跳过，离线功能照用。</li>
+      <li><b>安装包权限：</b>Android 8 起系统会拦「应用自己装包」。没开「安装未知来源应用」时会跳设置页，返回后接着装，不用点第二次。</li>
+    </ul>
+  </section>
+
+  <section id=limits class=block>
+    <h2><span class=num>05</span>已知不足</h2>
+    <ul class=plain>
+      <li>条文切分依赖「第 X 条」在行首的格式，个别格式异常的文件可能漏条。</li>
+      <li>检索是子串匹配，不做分词、不做同义词。<code>善意取得 动产</code> 好使，是因为法条原文里确实有这两个词。</li>
+      <li>本地校验只能抬高门槛：有人删掉自检代码再签名，程序仍会「正常」运行。离线 App 做不到更强，项目也没假装能做到。</li>
+      <li>这个工具不提供法律意见。引用以官方发布的正式文本为准。</li>
+    </ul>
+  </section>
+
+  <section id=source class=block>
+    <h2><span class=num>06</span>源码与许可</h2>
+    <p>
+      代码、界面与构建脚本用 <b>Apache License 2.0</b>：可商用、可修改、可闭源分发；
+      再分发时保留 <code>LICENSE</code>、<code>NOTICE</code> 与源码里的版权声明，改过的文件注明改动。
+      法条文本来自国家法律法规数据库公开数据，法律法规本身不受著作权保护，这部分许可另算。
+    </p>
+    <p class=repo-links>
+      <a href=https://github.com/np7205750-web/lawbox-app>仓库</a>
+      <a href=https://github.com/np7205750-web/lawbox-app/releases>全部版本</a>
+      <a href=https://github.com/np7205750-web/lawbox-app/blob/main/CHANGELOG.md>变更记录</a>
+      <a href=https://github.com/np7205750-web/lawbox-app/issues>问题反馈</a>
+    </p>
+  </section>
+
+</main>
+
+<footer class=foot>
+  <p>© 2026 np7205750-web · Apache License 2.0</p>
+  <p class=mono>v1.5.1 · 2026-12-30</p>
+</footer>
+
+</body>
+</html>
